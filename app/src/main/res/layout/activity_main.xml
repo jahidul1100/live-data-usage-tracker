@@ -2,6 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/app_bg"
     android:padding="16dp">
 
     <LinearLayout
@@ -13,161 +14,251 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="লাইভ ট্র্যাকার"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvType"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="বন্ধ আছে"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/tvDown"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="↓ 0 B/s"
+            android:textColor="@color/dark_card"
             android:textSize="28sp"
             android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/tvUp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="↑ 0 B/s"
-            android:textSize="18sp" />
+            android:layout_marginTop="2dp"
+            android:text="ডাটা ও ওয়াইফাই — লাইভ গতি ও এমবি হিসাব"
+            android:textColor="@color/text_grey"
+            android:textSize="14sp" />
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="এই সংযোগে ব্যবহার" />
-
-        <TextView
-            android:id="@+id/tvSession"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="0 B"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/tvToday"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="আজ মোট: 0 B" />
-
-        <Switch
-            android:id="@+id/switchMaster"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="মূল চালু-বন্ধ (মাস্টার সুইচ)" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="বন্ধ থাকলে ডাটা বা ওয়াইফাই চালু থাকলেও ট্র্যাকার চলবে না। চালু থাকলে ডাটা বা ওয়াইফাই চালু হলেই পেছনে নিজে থেকে চালু হবে।" />
-
-        <Button
-            android:id="@+id/btnWidget"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="ভাসমান বাক্স চালু করুন" />
-
-        <Button
-            android:id="@+id/btnPermissions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="অনুমতি দিন" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="ভাসমান বাক্সের সাজসজ্জা"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <Spinner
-            android:id="@+id/spinnerSize"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="বাক্সের স্বচ্ছতা" />
-
-        <SeekBar
-            android:id="@+id/seekOpacity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:max="100"
-            android:progress="85" />
-
-        <Switch
-            android:id="@+id/switchShowUsage"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="বাক্সে ব্যবহারের পরিমাণ দেখান" />
-
+        <!-- Live speed + session card -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal">
+            android:layout_marginTop="16dp"
+            android:background="@drawable/card_dark"
+            android:elevation="4dp"
+            android:orientation="vertical"
+            android:padding="20dp">
 
-            <Button
-                android:id="@+id/btnPosTop"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvType"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="উপরে" />
+                android:text="বন্ধ আছে"
+                android:textColor="#FF86EFAC"
+                android:textSize="14sp"
+                android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnPosLeft"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvDown"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="বামে" />
+                android:layout_marginTop="10dp"
+                android:text="↓ 0.00 MB/s"
+                android:textColor="#FFFFFFFF"
+                android:textSize="36sp"
+                android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnPosRight"
-                android:layout_width="0dp"
+            <TextView
+                android:id="@+id/tvUp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="ডানে" />
+                android:text="↑ 0.00 MB/s"
+                android:textColor="#FFBBF7D0"
+                android:textSize="16sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:background="#FF374151" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="এই সংযোগে মোট ব্যবহার"
+                android:textColor="#FF9CA3AF"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvSession"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0 MB"
+                android:textColor="#FF22C55E"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvSessionSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textColor="#FF9CA3AF"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/tvToday"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="আজ মোট: 0 MB"
+                android:textColor="#FFFFFFFF"
+                android:textSize="15sp" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="ইতিহাস (বাংলাদেশ সময়)"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <Button
-            android:id="@+id/btnClearHistory"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="ইতিহাস মুছুন" />
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rvHistory"
+        <!-- Master switch card -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="400dp"
-            android:layout_marginTop="8dp" />
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card_bg"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <Switch
+                android:id="@+id/switchMaster"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="মূল চালু-বন্ধ (মাস্টার সুইচ)"
+                android:textColor="@color/dark_card"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="বন্ধ থাকলে ডাটা বা ওয়াইফাই চালু থাকলেও ট্র্যাকার চলবে না। চালু থাকলে ডাটা বা ওয়াইফাই চালু হলেই পেছনে নিজে থেকে চালু হবে।"
+                android:textColor="@color/text_grey"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Widget card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card_bg"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ভাসমান বাক্স"
+                android:textColor="@color/dark_card"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnWidget"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="ভাসমান বাক্স চালু করুন" />
+
+            <Button
+                android:id="@+id/btnPermissions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="অনুমতি দিন" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="বাক্সের আকার"
+                android:textColor="@color/text_grey"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/spinnerSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="বাক্সের স্বচ্ছতা"
+                android:textColor="@color/text_grey"
+                android:textSize="13sp" />
+
+            <SeekBar
+                android:id="@+id/seekOpacity"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="85" />
+
+            <Switch
+                android:id="@+id/switchShowUsage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="বাক্সে ব্যবহারের পরিমাণ দেখান" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnPosTop"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="উপরে" />
+
+                <Button
+                    android:id="@+id/btnPosLeft"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="বামে" />
+
+                <Button
+                    android:id="@+id/btnPosRight"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="ডানে" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- History card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/card_bg"
+            android:elevation="2dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="ইতিহাস (বাংলাদেশ সময়)"
+                android:textColor="@color/dark_card"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnClearHistory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="ইতিহাস মুছুন" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvHistory"
+                android:layout_width="match_parent"
+                android:layout_height="400dp"
+                android:layout_marginTop="8dp" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>
