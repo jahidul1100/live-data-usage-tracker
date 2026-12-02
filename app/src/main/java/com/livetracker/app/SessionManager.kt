@@ -5,6 +5,12 @@ import android.net.TrafficStats
 /**
  * Real session tracking using TrafficStats — the phone's own byte counters.
  * No fake or random numbers anywhere: every value comes from TrafficStats.
+ *
+ * Data vs Wi-Fi are counted separately:
+ * - Mobile data: TrafficStats.getMobileRxBytes()/getMobileTxBytes()
+ * - Wi-Fi: total bytes minus mobile bytes (getTotal* counts every interface)
+ * If the total counter is unsupported on a device, mobile counters are used
+ * as the fallback so the widget never freezes at 0 while data flows.
  */
 object SessionManager {
     var active = false
@@ -28,13 +34,42 @@ object SessionManager {
     private var lastRx: Long = 0L
     private var lastTx: Long = 0L
 
+    /** Bytes received right now on the active transport only. */
+    private fun currentRx(forType: String): Long {
+        val total = TrafficStats.getTotalRxBytes()
+        val mobile = TrafficStats.getMobileRxBytes()
+        val v = when (forType) {
+            NetworkMonitor.TYPE_DATA -> if (mobile >= 0) mobile else total
+            NetworkMonitor.TYPE_WIFI -> when {
+                total >= 0 && mobile >= 0 -> total - mobile
+                total >= 0 -> total
+                else -> 0L
+            }
+            else -> total
+        }
+        return v.coerceAtLeast(0)
+    }
+
+    /** Bytes sent right now on the active transport only. */
+    private fun currentTx(forType: String): Long {
+        val total = TrafficStats.getTotalTxBytes()
+        val mobile = TrafficStats.getMobileTxBytes()
+        val v = when (forType) {
+            NetworkMonitor.TYPE_DATA -> if (mobile >= 0) mobile else total
+            NetworkMonitor.TYPE_WIFI -> when {
+                total >= 0 && mobile >= 0 -> total - mobile
+                total >= 0 -> total
+                else -> 0L
+            }
+            else -> total
+        }
+        return v.coerceAtLeast(0)
+    }
+
     fun start(newType: String) {
         if (active && type == newType) return
-        // If type changed, close the old session first (caller saves history).
-        baselineRx = TrafficStats.getTotalRxBytes()
-        baselineTx = TrafficStats.getTotalTxBytes()
-        if (baselineRx < 0) baselineRx = 0
-        if (baselineTx < 0) baselineTx = 0
+        baselineRx = currentRx(newType)
+        baselineTx = currentTx(newType)
         lastRx = baselineRx
         lastTx = baselineTx
         type = newType
@@ -44,14 +79,26 @@ object SessionManager {
         uploadSpeed = 0L
         peakDownloadSpeed = 0L
         active = true
+        // Sample at once so the first second is not stuck at 0.
+        sample()
     }
 
     /** Sample once (called every 1 second). Returns true if counters moved. */
     fun sample(): Boolean {
         if (!active) return false
-        val rx = TrafficStats.getTotalRxBytes().coerceAtLeast(0)
-        val tx = TrafficStats.getTotalTxBytes().coerceAtLeast(0)
-        // Counters can reset on reboot; guard against negative deltas.
+        val rx = currentRx(type)
+        val tx = currentTx(type)
+        // Counters reset on reboot; re-baseline instead of going negative.
+        if (rx < lastRx || tx < lastTx) {
+            baselineRx = rx
+            baselineTx = tx
+            lastRx = rx
+            lastTx = tx
+            sessionBytes = 0L
+            downloadSpeed = 0L
+            uploadSpeed = 0L
+            return true
+        }
         downloadSpeed = (rx - lastRx).coerceAtLeast(0)
         uploadSpeed = (tx - lastTx).coerceAtLeast(0)
         lastRx = rx
