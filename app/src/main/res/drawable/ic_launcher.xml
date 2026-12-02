@@ -4,14 +4,42 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Dark rounded background -->
     <path
-        android:fillColor="#FF16A34A"
+        android:fillColor="#FF111827"
         android:pathData="M0,0h108v108h-108z" />
+    <!-- Green speed-gauge arc -->
     <path
         android:fillColor="#00000000"
-        android:pathData="M54,24 L54,60 M40,48 L54,62 L68,48 M36,76 h36"
-        android:strokeColor="#FFFFFFFF"
+        android:pathData="M22,60 A36,36 0 0 0 86,60"
+        android:strokeColor="#FF22C55E"
         android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:strokeWidth="8" />
+        android:strokeWidth="6" />
+    <!-- Gauge ticks -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M22,60 l-5,0 M28,76 l-4,-3 M40,87 l-3,-4 M54,91 l0,-5 M68,87 l3,-4 M80,76 l4,-3 M86,60 l5,0"
+        android:strokeColor="#FF22C55E"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+    <!-- White download arrow -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48,14 h12 v38 h12 L54,78 L36,52 h12 z" />
+    <!-- Wi-Fi waves, top right -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M80,36 a12,12 0 0 1 12,-12"
+        android:strokeColor="#FF22C55E"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M80,44 a20,20 0 0 1 20,-20"
+        android:strokeColor="#FF22C55E"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+    <path
+        android:fillColor="#FF22C55E"
+        android:pathData="M80,38 a4,4 0 1 0 0.1,0 Z" />
 </vector>
