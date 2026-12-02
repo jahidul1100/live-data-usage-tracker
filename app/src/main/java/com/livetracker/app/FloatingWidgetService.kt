@@ -19,6 +19,8 @@ class FloatingWidgetService : Service() {
     private var windowManager: WindowManager? = null
     private var widget: View? = null
     private var params: WindowManager.LayoutParams? = null
+    private var dotView: View? = null
+    private var typeText: TextView? = null
     private var speedText: TextView? = null
     private var usageText: TextView? = null
 
@@ -27,8 +29,16 @@ class FloatingWidgetService : Service() {
             if (intent?.action != LiveTrackerService.ACTION_UPDATE) return
             val down = intent.getLongExtra(LiveTrackerService.EXTRA_DOWN, 0)
             val session = intent.getLongExtra(LiveTrackerService.EXTRA_SESSION, 0)
+            val type = intent.getStringExtra(LiveTrackerService.EXTRA_TYPE) ?: ""
             val active = intent.getBooleanExtra(LiveTrackerService.EXTRA_ACTIVE, false)
-            speedText?.text = if (active) "↓ ${FormatUtils.formatSpeed(down)}" else "বন্ধ"
+            dotView?.visibility = if (active) View.VISIBLE else View.INVISIBLE
+            typeText?.text = when {
+                !active -> "বন্ধ আছে"
+                type == NetworkMonitor.TYPE_WIFI -> "ওয়াইফাই • লাইভ"
+                type == NetworkMonitor.TYPE_DATA -> "মোবাইল ডাটা • লাইভ"
+                else -> "লাইভ"
+            }
+            speedText?.text = if (active) "↓ ${FormatUtils.formatSpeed(down)}" else "↓ 0.00 MB/s"
             val prefs = Prefs.of(this@FloatingWidgetService)
             usageText?.visibility = if (prefs.widgetShowUsage) View.VISIBLE else View.GONE
             usageText?.text = FormatUtils.formatBytes(session)
@@ -39,8 +49,15 @@ class FloatingWidgetService : Service() {
     override fun onCreate() {
         super.onCreate()
         if (android.provider.Settings.canDrawOverlays(this).not()) { stopSelf(); return }
+        // The widget must never run alone and freeze at 0: if the master
+        // switch is ON, make sure the tracker service is running too.
+        if (Prefs.of(this).masterEnabled && NetworkMonitor.isConnected(this)) {
+            LiveTrackerService.start(this)
+        }
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         widget = LayoutInflater.from(this).inflate(R.layout.widget_floating, null)
+        dotView = widget?.findViewById(R.id.widgetDot)
+        typeText = widget?.findViewById(R.id.widgetType)
         speedText = widget?.findViewById(R.id.widgetSpeed)
         usageText = widget?.findViewById(R.id.widgetUsage)
         val prefs = Prefs.of(this)
@@ -97,8 +114,9 @@ class FloatingWidgetService : Service() {
     private fun applySizeAndOpacity() {
         val prefs = Prefs.of(this)
         val sizeSp = when (prefs.widgetSize) { 0 -> 12f; 2 -> 18f; else -> 15f }
-        speedText?.textSize = sizeSp
+        speedText?.textSize = sizeSp + 1f
         usageText?.textSize = sizeSp - 2f
+        typeText?.textSize = sizeSp - 4f
         widget?.alpha = (prefs.widgetOpacity / 100f).coerceIn(0.3f, 1f)
     }
 
