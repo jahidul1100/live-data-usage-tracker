@@ -37,7 +37,6 @@ class LiveTrackerService : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
     private var callback: ConnectivityManager.NetworkCallback? = null
-    private var lastType: String = NetworkMonitor.TYPE_NONE
 
     private val tick = object : Runnable {
         override fun run() {
@@ -50,12 +49,11 @@ class LiveTrackerService : Service() {
             val type = NetworkMonitor.currentType(this@LiveTrackerService)
             if (type == NetworkMonitor.TYPE_NONE) {
                 if (SessionManager.active) saveAndCloseSession()
-                lastType = type
             } else {
                 if (!SessionManager.active || SessionManager.type != type) {
                     if (SessionManager.active) saveAndCloseSession()
+                    // start() samples at once, so the first second is live.
                     SessionManager.start(type)
-                    lastType = type
                 } else {
                     SessionManager.sample()
                 }
@@ -71,9 +69,13 @@ class LiveTrackerService : Service() {
         createChannel()
         startForeground(NOTIF_ID, buildNotification("চালু হচ্ছে…"))
         callback = NetworkMonitor.register(this) { type ->
-            // Network change wakes the tick immediately via the 1s loop;
-            // keep lastType in sync so a type switch closes the old session.
-            if (type != lastType && SessionManager.active) saveAndCloseSession()
+            // Close the old session ONLY when the transport really changed
+            // (Wi-Fi <-> mobile data). Signal-strength updates that keep the
+            // same transport must never reset the session counter to 0.
+            if (SessionManager.active && type != NetworkMonitor.TYPE_NONE
+                && type != SessionManager.type) {
+                saveAndCloseSession()
+            }
         }
         handler.post(tick)
     }
