@@ -7,4 +7,10 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="live_green">#FF22C55E</color>
+    <color name="live_green_dark">#FF15803D</color>
+    <color name="dark_card">#FF111827</color>
+    <color name="app_bg">#FFF3F4F6</color>
+    <color name="text_grey">#FF6B7280</color>
+    <color name="accent_blue">#FF1976D2</color>
 </resources>
