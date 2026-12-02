@@ -30,6 +30,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvDown: TextView
     private lateinit var tvUp: TextView
     private lateinit var tvSession: TextView
+    private lateinit var tvSessionSub: TextView
     private lateinit var tvType: TextView
     private lateinit var tvToday: TextView
     private lateinit var switchMaster: Switch
@@ -45,6 +46,10 @@ class MainActivity : AppCompatActivity() {
             tvDown.text = "↓ ${FormatUtils.formatSpeed(down)}"
             tvUp.text = "↑ ${FormatUtils.formatSpeed(up)}"
             tvSession.text = FormatUtils.formatBytes(session)
+            val mb = session / (1024.0 * 1024.0)
+            tvSessionSub.text = if (mb >= 1024) {
+                String.format(java.util.Locale.US, "≈ %.2f GB", mb / 1024.0)
+            } else ""
             tvType.text = when {
                 !active -> "বন্ধ আছে"
                 type == NetworkMonitor.TYPE_WIFI -> "ওয়াইফাই"
@@ -63,6 +68,7 @@ class MainActivity : AppCompatActivity() {
         tvDown = findViewById(R.id.tvDown)
         tvUp = findViewById(R.id.tvUp)
         tvSession = findViewById(R.id.tvSession)
+        tvSessionSub = findViewById(R.id.tvSessionSub)
         tvType = findViewById(R.id.tvType)
         tvToday = findViewById(R.id.tvToday)
         switchMaster = findViewById(R.id.switchMaster)
@@ -71,8 +77,8 @@ class MainActivity : AppCompatActivity() {
         switchMaster.setOnCheckedChangeListener { _, checked ->
             prefs.masterEnabled = checked
             if (checked) {
-                if (NetworkMonitor.isConnected(this)) LiveTrackerService.start(this)
-                if (Settings.canDrawOverlays(this)) FloatingWidgetService.start(this)
+                requestIgnoreBatteryOptimizations()
+                ensureTrackerRunning()
                 Toast.makeText(this, "ট্র্যাকার চালু হয়েছে", Toast.LENGTH_SHORT).show()
             } else {
                 LiveTrackerService.stop(this)
@@ -87,6 +93,8 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
                 Toast.makeText(this, "স্ক্রিনের উপরে দেখানোর অনুমতি দিন", Toast.LENGTH_LONG).show()
             } else {
+                // Start the tracker first, otherwise the widget freezes at 0.
+                if (prefs.masterEnabled) LiveTrackerService.start(this)
                 FloatingWidgetService.start(this)
                 Toast.makeText(this, "ভাসমান বাক্স চালু হয়েছে", Toast.LENGTH_SHORT).show()
             }
@@ -149,10 +157,37 @@ class MainActivity : AppCompatActivity() {
         rv.adapter = adapter
         loadHistory()
         loadToday()
+        // If the master switch was left ON, the tracker must be running
+        // whenever the app opens — otherwise the widget freezes at 0.
+        ensureTrackerRunning()
+    }
+
+    /** Start the tracker (and the widget) when the master switch is ON. */
+    private fun ensureTrackerRunning() {
+        if (!prefs.masterEnabled) return
+        if (NetworkMonitor.isConnected(this)) LiveTrackerService.start(this)
+        if (Settings.canDrawOverlays(this)) FloatingWidgetService.start(this)
+    }
+
+    /** Ask the system not to kill the tracker in the background. */
+    private fun requestIgnoreBatteryOptimizations() {
+        try {
+            val pm = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+            if (!pm.isIgnoringBatteryOptimizations(packageName)) {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:$packageName")
+                    )
+                )
+            }
+        } catch (_: Exception) {
+        }
     }
 
     override fun onResume() {
         super.onResume()
+        ensureTrackerRunning()
         val filter = IntentFilter(LiveTrackerService.ACTION_UPDATE)
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
